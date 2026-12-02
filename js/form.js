@@ -1,0 +1,97 @@
+import { MAX_HASHTAGS, MAX_HASHTAG_LENGTH, MAX_COMMENT_LENGTH } from './data.js';
+
+const uploadForm = document.querySelector('.img-upload__form');
+const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
+const uploadInput = uploadForm.querySelector('.img-upload__input');
+const uploadCancel = uploadForm.querySelector('.img-upload__cancel');
+const hashtagField = uploadForm.querySelector('.text__hashtags');
+const commentField = uploadForm.querySelector('.text__description');
+
+const pristine = new Pristine(uploadForm, {
+  classTo: 'img-upload__field-wrapper',
+  errorClass: 'img-upload__field-wrapper--invalid',
+  successClass: 'img-upload__field-wrapper--valid',
+  errorTextParent: 'img-upload__field-wrapper',
+  errorTextTag: 'div',
+  errorTextClass: 'img-upload__error',
+});
+
+const getHashtags = (value) => value.trim().split(/\s+/).filter(Boolean);
+
+const validateHashtagsCount = (value) =>
+  getHashtags(value).length <= MAX_HASHTAGS;
+
+const validateHashtagsFormat = (value) =>
+  getHashtags(value).every((hashtag) =>
+    new RegExp(`^#[a-zа-яё0-9]{1,${MAX_HASHTAG_LENGTH - 1}}$`, 'i').test(hashtag)
+  );
+
+const validateHashtagUnique = (value) => {
+  const hashtags = getHashtags(value).map((hashtag) => hashtag.toLowerCase());
+
+  return hashtags.length === new Set(hashtags).size;
+};
+
+pristine.addValidator(
+  hashtagField,
+  validateHashtagsCount,
+  'Нельзя указывать больше пяти хэштегов.'
+);
+
+pristine.addValidator(
+  hashtagField,
+  validateHashtagsFormat,
+  'Хэштег должен начинаться с # и содержать только буквы и цифры. Максимум 20 символов.'
+);
+
+pristine.addValidator(
+  hashtagField,
+  validateHashtagUnique,
+  'Хэштеги не должны повторяться.'
+);
+
+pristine.addValidator(
+  commentField,
+  (value) => value.length <= MAX_COMMENT_LENGTH,
+  'Комментарий не должен превышать 140 символов.'
+);
+
+const closeUploadForm = () => {
+  uploadOverlay.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  uploadForm.reset();
+  uploadInput.value = '';
+  pristine.reset();
+};
+
+const onUploadInputChange = () => {
+  uploadOverlay.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+};
+
+const onUploadButtonClick = (evt) => {
+  evt.preventDefault();
+  closeUploadForm();
+};
+
+const onDocumentKeydown = (evt) => {
+  if (
+    evt.key === 'Escape' &&
+    !uploadOverlay.classList.contains('hidden') &&
+    document.activeElement !== hashtagField &&
+    document.activeElement !== commentField
+  ) {
+    closeUploadForm();
+  }
+};
+
+const onFormSubmit = (evt) => {
+  if (!pristine.validate()) {
+    evt.preventDefault();
+  }
+};
+
+uploadInput.addEventListener('change', onUploadInputChange);
+uploadCancel.addEventListener('click', onUploadButtonClick);
+document.addEventListener('keydown', onDocumentKeydown);
+uploadForm.addEventListener('submit', onFormSubmit);
