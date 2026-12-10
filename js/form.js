@@ -1,4 +1,6 @@
 import { MAX_HASHTAGS, MAX_HASHTAG_LENGTH, MAX_COMMENT_LENGTH } from './data.js';
+import { resetScale } from './scale.js';
+import { resetEffects } from './effects.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
@@ -62,9 +64,18 @@ const closeUploadForm = () => {
   uploadForm.reset();
   uploadInput.value = '';
   pristine.reset();
+  resetScale();
+  resetEffects();
 };
 
 const onUploadInputChange = () => {
+  if (!uploadInput.files.length) {
+    return;
+  }
+
+  resetScale();
+  resetEffects();
+
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
 };
