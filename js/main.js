@@ -1,7 +1,25 @@
-import { generatePhotos } from './photo.js';
+import { getData } from './api.js';
 import { renderThumbnails } from './thumbnails.js';
 import { openBigPicture } from './big-picture.js';
 import './form.js';
 
-const photos = generatePhotos();
-renderThumbnails(photos, openBigPicture);
+const showLoadError = () => {
+  const template = document.querySelector('#error');
+  const fragment = template.content.cloneNode(true);
+  const errorElement = fragment.querySelector('.error');
+
+  errorElement.querySelector('.error__title').textContent =
+    'Не удалось загрузить фотографии';
+
+  errorElement.querySelector('.error__button').remove();
+
+  document.body.append(errorElement);
+};
+
+getData()
+  .then((photos) => {
+    renderThumbnails(photos, openBigPicture);
+  })
+  .catch(() => {
+    showLoadError();
+  });

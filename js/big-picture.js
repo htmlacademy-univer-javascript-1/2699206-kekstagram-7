@@ -65,8 +65,6 @@ const onCloseBigPictureClick = () => {
   document.body.classList.remove('modal-open');
 
   document.removeEventListener('keydown', onEscKeydown);
-  cancelButton.removeEventListener('click', onCloseBigPictureClick);
-  commentsLoader.removeEventListener('click', onLoadButtonButtonClick);
 };
 
 function onEscKeydown(evt) {

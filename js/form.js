@@ -1,6 +1,7 @@
 import { MAX_HASHTAGS, MAX_HASHTAG_LENGTH, MAX_COMMENT_LENGTH } from './data.js';
 import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
+import { sendData } from './api.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
@@ -8,6 +9,7 @@ const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadCancel = uploadForm.querySelector('.img-upload__cancel');
 const hashtagField = uploadForm.querySelector('.text__hashtags');
 const commentField = uploadForm.querySelector('.text__description');
+const uploadSubmit = uploadForm.querySelector('.img-upload__submit');
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -90,15 +92,82 @@ const onDocumentKeydown = (evt) => {
     evt.key === 'Escape' &&
     !uploadOverlay.classList.contains('hidden') &&
     document.activeElement !== hashtagField &&
-    document.activeElement !== commentField
+    document.activeElement !== commentField &&
+    !document.querySelector('.success, .error')
   ) {
     closeUploadForm();
   }
 };
 
-const onFormSubmit = (evt) => {
+const closeMessage = (message) => {
+  if (!message) {
+    return;
+  }
+
+  message.cleanup();
+  message.remove();
+};
+
+const showMessage = (type) => {
+  closeMessage(document.querySelector('.success, .error'));
+
+  const template = document.querySelector(`#${type}`);
+  const fragment = template.content.cloneNode(true);
+  const message = fragment.querySelector(`.${type}`);
+
+  const inner = message.querySelector(`.${type}__inner`);
+
+  const onClickOutside = (evt) => {
+    if (!inner.contains(evt.target)) {
+      closeMessage(message);
+    }
+  };
+
+  const onKeydown = (evt) => {
+    if (evt.key === 'Escape') {
+      evt.preventDefault();
+      closeMessage(message);
+    }
+  };
+
+  const cleanup = () => {
+    document.removeEventListener('click', onClickOutside);
+    document.removeEventListener('keydown', onKeydown);
+  };
+
+  message.cleanup = cleanup;
+
+  message
+    .querySelector(`.${type}__button`)
+    .addEventListener('click', () => closeMessage(message));
+
+  document.body.append(message);
+
+  setTimeout(() => {
+    document.addEventListener('click', onClickOutside);
+    document.addEventListener('keydown', onKeydown);
+  }, 0);
+};
+
+const onFormSubmit = async (evt) => {
+  evt.preventDefault();
+
   if (!pristine.validate()) {
-    evt.preventDefault();
+    return;
+  }
+
+  uploadSubmit.disabled = true;
+  uploadSubmit.textContent = 'Отправляем...';
+
+  try {
+    await sendData(new FormData(uploadForm));
+    closeUploadForm();
+    showMessage('success');
+  } catch (error) {
+    showMessage('error');
+  } finally {
+    uploadSubmit.disabled = false;
+    uploadSubmit.textContent = 'Опубликовать';
   }
 };
 
