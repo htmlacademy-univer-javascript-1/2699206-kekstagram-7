@@ -18,7 +18,11 @@ const EFFECTS = {
   heat: {min: 1, max: 3, step: 0.1, filter: 'brightness', unit: ''}
 };
 
+const RANDOM_COUNT = 10;
+const DEBOUNCE_DELAY = 500;
+
 export { COMMENT_LIMITATION_ON_PAGE };
 export { MAX_HASHTAGS, MAX_HASHTAG_LENGTH, MAX_COMMENT_LENGTH };
 export { MIN_SCALE, MAX_SCALE, SCALE_STEP, DEFAULT_SCALE };
 export { EFFECTS };
+export { RANDOM_COUNT, DEBOUNCE_DELAY};
