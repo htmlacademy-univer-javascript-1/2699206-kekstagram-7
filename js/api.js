@@ -10,7 +10,7 @@ const METHOD = {
   POST: 'POST',
 };
 
-const api = async (method, route, body = null) => {
+const makeRequest = async (method, route, body = null) => {
   const response = await fetch(`${BASE_URL}${route}`, { method, body });
 
   if (!response.ok) {
@@ -22,8 +22,8 @@ const api = async (method, route, body = null) => {
   return response.json();
 };
 
-const getData = () => api(METHOD.GET, ROUTE.DATA);
+const getData = () => makeRequest(METHOD.GET, ROUTE.DATA);
 
-const sendData = (formData) => api(METHOD.POST, ROUTE.UPLOAD, formData);
+const sendData = (formData) => makeRequest(METHOD.POST, ROUTE.UPLOAD, formData);
 
 export { getData, sendData };

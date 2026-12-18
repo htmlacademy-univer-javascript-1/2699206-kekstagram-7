@@ -9,10 +9,11 @@ const showLoadError = () => {
   const fragment = template.content.cloneNode(true);
   const errorElement = fragment.querySelector('.error');
 
-  errorElement.querySelector('.error__title').textContent =
-    'Не удалось загрузить фотографии';
+  errorElement.querySelector('.error__title').textContent = 'Не удалось загрузить фотографии';
 
-  errorElement.querySelector('.error__button').remove();
+  const button = errorElement.querySelector('.error__button');
+  button.textContent = 'Закрыть';
+  button.addEventListener('click', () => errorElement.remove());
 
   document.body.append(errorElement);
 };

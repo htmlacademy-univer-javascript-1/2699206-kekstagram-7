@@ -17,6 +17,15 @@ const DEFAULT_PREVIEW_SRC = uploadPreview.src;
 
 let previewUrl = null;
 
+const pristine = new Pristine(uploadForm, {
+  classTo: 'img-upload__field-wrapper',
+  errorClass: 'img-upload__field-wrapper--invalid',
+  successClass: 'img-upload__field-wrapper--valid',
+  errorTextParent: 'img-upload__field-wrapper',
+  errorTextTag: 'div',
+  errorTextClass: 'img-upload__error',
+});
+
 const clearPreview = () => {
   if (previewUrl) {
     URL.revokeObjectURL(previewUrl);
@@ -40,15 +49,6 @@ const setPreview = (file) => {
   });
 };
 
-const pristine = new Pristine(uploadForm, {
-  classTo: 'img-upload__field-wrapper',
-  errorClass: 'img-upload__field-wrapper--invalid',
-  successClass: 'img-upload__field-wrapper--valid',
-  errorTextParent: 'img-upload__field-wrapper',
-  errorTextTag: 'div',
-  errorTextClass: 'img-upload__error',
-});
-
 const getHashtags = (value) => value.trim().split(/\s+/).filter(Boolean);
 
 const validateHashtagsCount = (value) =>
@@ -65,35 +65,10 @@ const validateHashtagUnique = (value) => {
   return hashtags.length === new Set(hashtags).size;
 };
 
-pristine.addValidator(
-  hashtagField,
-  validateHashtagsCount,
-  'Нельзя указывать больше пяти хэштегов.'
-);
-
-pristine.addValidator(
-  hashtagField,
-  validateHashtagsFormat,
-  'Хэштег должен начинаться с # и содержать только буквы и цифры. Максимум 20 символов.'
-);
-
-pristine.addValidator(
-  hashtagField,
-  validateHashtagUnique,
-  'Хэштеги не должны повторяться.'
-);
-
-pristine.addValidator(
-  commentField,
-  (value) => value.length <= MAX_COMMENT_LENGTH,
-  'Комментарий не должен превышать 140 символов.'
-);
-
 const closeUploadForm = () => {
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   uploadForm.reset();
-  uploadInput.value = '';
   clearPreview();
   pristine.reset();
   resetScale();
@@ -146,6 +121,8 @@ const showMessage = (type) => {
   const fragment = template.content.cloneNode(true);
   const message = fragment.querySelector(`.${type}`);
 
+  message.style.zIndex = '20';
+
   const inner = message.querySelector(`.${type}__inner`);
 
   const onClickOutside = (evt) => {
@@ -194,13 +171,37 @@ const onFormSubmit = async (evt) => {
     await sendData(new FormData(uploadForm));
     closeUploadForm();
     showMessage('success');
-  } catch (error) {
+  } catch(error) {
     showMessage('error');
   } finally {
     uploadSubmit.disabled = false;
     uploadSubmit.textContent = 'Опубликовать';
   }
 };
+
+pristine.addValidator(
+  hashtagField,
+  validateHashtagsCount,
+  'Нельзя указывать больше пяти хэштегов.'
+);
+
+pristine.addValidator(
+  hashtagField,
+  validateHashtagsFormat,
+  'Хэштег должен начинаться с # и содержать только буквы и цифры. Максимум 20 символов.'
+);
+
+pristine.addValidator(
+  hashtagField,
+  validateHashtagUnique,
+  'Хэштеги не должны повторяться.'
+);
+
+pristine.addValidator(
+  commentField,
+  (value) => value.length <= MAX_COMMENT_LENGTH,
+  'Комментарий не должен превышать 140 символов.'
+);
 
 uploadInput.addEventListener('change', onUploadInputChange);
 uploadCancel.addEventListener('click', onUploadButtonClick);
