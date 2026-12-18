@@ -10,6 +10,35 @@ const uploadCancel = uploadForm.querySelector('.img-upload__cancel');
 const hashtagField = uploadForm.querySelector('.text__hashtags');
 const commentField = uploadForm.querySelector('.text__description');
 const uploadSubmit = uploadForm.querySelector('.img-upload__submit');
+const uploadPreview = uploadForm.querySelector('.img-upload__preview img');
+const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
+
+const DEFAULT_PREVIEW_SRC = uploadPreview.src;
+
+let previewUrl = null;
+
+const clearPreview = () => {
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
+
+  uploadPreview.src = DEFAULT_PREVIEW_SRC;
+
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = '';
+  });
+};
+
+const setPreview = (file) => {
+  clearPreview();
+  previewUrl = URL.createObjectURL(file);
+  uploadPreview.src = previewUrl;
+
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = `url(${previewUrl})`;
+  });
+};
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -65,6 +94,7 @@ const closeUploadForm = () => {
   document.body.classList.remove('modal-open');
   uploadForm.reset();
   uploadInput.value = '';
+  clearPreview();
   pristine.reset();
   resetScale();
   resetEffects();
@@ -75,6 +105,7 @@ const onUploadInputChange = () => {
     return;
   }
 
+  setPreview(uploadInput.files[0]);
   resetScale();
   resetEffects();
 
