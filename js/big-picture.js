@@ -67,7 +67,7 @@ const onCloseBigPictureClick = () => {
   document.removeEventListener('keydown', onEscKeydown);
 };
 
-function onEscKeydown(evt) {
+function onEscKeydown (evt) {
   if (evt.key === 'Escape') {
     onCloseBigPictureClick();
   }

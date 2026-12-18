@@ -1,28 +1,29 @@
 import { renderThumbnails } from './thumbnails.js';
 import { openBigPicture } from './big-picture.js';
-import { RANDOM_COUNT, DEBOUNCE_DELAY } from './data.js';
+import { FILTER_ID, RANDOM_COUNT, DEBOUNCE_DELAY } from './data.js';
 
 const filtersContainer = document.querySelector('.img-filters');
+const filterButtons = filtersContainer.querySelectorAll('.img-filters__button');
 
 const debounce = (callback, timeoutDelay = DEBOUNCE_DELAY) => {
   let timeoutId;
 
   return (...rest) => {
     clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => callback.apply(this, rest), timeoutDelay);
+    timeoutId = setTimeout(() => callback(...rest), timeoutDelay);
   };
 };
 
 const getRandomPhotos = (photos, count) => {
-  const copy = [...photos];
-  const result = [];
+  const availablePhotos = [...photos];
+  const randomPhotos = [];
 
-  while (result.length < count && copy.length) {
-    const index = Math.floor(Math.random() * copy.length);
-    result.push(copy.splice(index, 1)[0]);
+  while (randomPhotos.length < count && availablePhotos.length) {
+    const index = Math.floor(Math.random() * availablePhotos.length);
+    randomPhotos.push(availablePhotos.splice(index, 1)[0]);
   }
 
-  return result;
+  return randomPhotos;
 };
 
 const getDiscussedPhotos = (photos) =>
@@ -30,9 +31,9 @@ const getDiscussedPhotos = (photos) =>
 
 const getFilteredPhotos = (photos, filterId) => {
   switch (filterId) {
-    case 'filter-random':
+    case FILTER_ID.RANDOM:
       return getRandomPhotos(photos, RANDOM_COUNT);
-    case 'filter-discussed':
+    case FILTER_ID.DISCUSSED:
       return getDiscussedPhotos(photos);
     default:
       return photos;
@@ -53,9 +54,7 @@ const initFilters = (photos) => {
       return;
     }
 
-    filtersContainer
-      .querySelectorAll('.img-filters__button')
-      .forEach((btn) => btn.classList.remove('img-filters__button--active'));
+    filterButtons.forEach((btn) => btn.classList.remove('img-filters__button--active'));
 
     button.classList.add('img-filters__button--active');
     debouncedRender(button.id);
